@@ -22,7 +22,7 @@ import { ViewExpense } from './components/expense/viewExpense';
 import EditExpense from './components/expense/editExpense';
 import { EditGroup } from './components/groups/editGroup';
 import About from './components/about';
-
+import NotificationsPage from './components/notifications';
 
 export default function Router() {
   return useRoutes([
@@ -30,25 +30,27 @@ export default function Router() {
       path: configData.DASHBOARD_HOME_URL,
       element: <DashboardLayout />,
       children: [
-        {path:configData.DASHBOARD_URL,
+        {path: 'app',
         element: <Dashboard/>},
-        {path: configData.CREATE_GROUP_URL,
+        {path: 'crateGroup',
         element: <CreateGroup/>},
-        {path:configData.ADD_EXPENSE_ROUTER_URL,
+        {path: 'addExpense/:groupId',
         element: <AddExpense/>},
-        {path:configData.EDIT_EXPENSE_ROUTER_URL,
+        {path: 'editExpense/:expenseId',
           element: <EditExpense/>},
-        {path:configData.VIEW_EXPENSE_ROUTER_URL,
+        {path: 'viewExpense/:expenseId',
           element: <ViewExpense/>},
-        {path:configData.USER_GROUPS_URL,
+        {path: 'groups',
           element: <Group/>},
-        {path:configData.VIEW_GROUP_ROUTER_URL,
+        {path: 'groups/view/:groupId',
           element: <ViewGroup/>},
-        {path:configData.EDIT_GROUP_ROUTER_URL,
+        {path: 'groups/edit/:groupId',
           element: <EditGroup/>},
+        {path: 'notifications',
+          element: <NotificationsPage/>},
         // {path:configData.ABOUT_URL,
         //   element: <About/>},
-        {path:configData.USER_PROFILE_URL,
+        {path: 'userProfile',
           element: <Profile/>}
       ]
     },
@@ -57,9 +59,9 @@ export default function Router() {
         element: <LogoOnlyLayout />,
         children: [
             {path: '', element: <Login/>},
-            {path: configData.REGISTER_URL, element: <Register/> },
-            {path: configData.USER_DELETED_URL, element: <PageUserDeleted/>},
-            {path:configData.ABOUT_URL,element: <About/>}
+            {path: 'register', element: <Register/> },
+            {path: 'userProfile/confirmDelete', element: <PageUserDeleted/>},
+            {path: 'about',element: <About/>}
         ]
     },
     {path: '*', element: <Page404/>}

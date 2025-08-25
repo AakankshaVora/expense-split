@@ -13,7 +13,7 @@ import Logo from '../../components/Logo';
 import Scrollbar from '../../components/Scrollbar';
 import NavSection from '../../components/NavSection';
 //
-import navConfig from './NavConfig';
+import useNavConfig from './NavConfig';
 import Copyright from '../../components/Copyright';
 
 import dataConfig from '../../config.json';
@@ -46,6 +46,7 @@ DashboardSidebar.propTypes = {
 
 export default function DashboardSidebar({ isOpenSidebar, onCloseSidebar }) {
   const user = JSON.parse(localStorage.getItem('profile'))
+  const navConfig = useNavConfig();
 
   const { pathname } = useLocation();
 

@@ -55,6 +55,38 @@ exports.createGroup = async (req, res) => {
             }
 
             var id = await model.Group.create(newGroup)
+            
+            // Send real-time notifications to group members
+            try {
+                logger.info("Starting notification process for group creation");
+                logger.info(`Global websocket server exists: ${!!global.websocketServer}`);
+                
+                if (global.websocketServer) {
+                    const NotificationService = require("../websocket/notificationService");
+                    const notificationService = new NotificationService(global.websocketServer);
+                    
+                    // Get the created group data
+                    const createdGroup = await model.Group.findById(id._id);
+                    logger.info(`Created group data: ${JSON.stringify(createdGroup)}`);
+                    logger.info(`Group owner: ${newGroup.groupOwner}`);
+                    logger.info(`Group members: ${JSON.stringify(createdGroup.groupMembers)}`);
+                    
+                    if (createdGroup) {
+                        await notificationService.sendGroupCreatedNotification(
+                            createdGroup,
+                            newGroup.groupOwner
+                        );
+                        logger.info("Group creation notification sent successfully");
+                    }
+                } else {
+                    logger.warn("WebSocket server not found in global scope");
+                }
+            } catch (notificationError) {
+                logger.error(`Failed to send group creation notification: ${notificationError.message}`);
+                logger.error(`Error stack: ${notificationError.stack}`);
+                // Don't fail the group creation if notification fails
+            }
+            
             res.status(200).json({
                 status: "Success",
                 message: "Group Creation Success",
@@ -267,7 +299,24 @@ exports.makeSettlement = async(req, res) =>{
 
        var id = await model.Settlement.create(reqBody)
        var update_response = await model.Group.updateOne({_id: group._id}, {$set:{split: group.split}})
-        
+       
+       // Send real-time notifications for settlement
+       try {
+           if (global.websocketServer) {
+               const NotificationService = require("../websocket/notificationService");
+               const notificationService = new NotificationService(global.websocketServer);
+               
+               await notificationService.sendSettlementNotification(
+                   group,
+                   reqBody,
+                   req.body.settleFrom
+               );
+               logger.info("Settlement notification sent successfully");
+           }
+       } catch (notificationError) {
+           logger.error(`Failed to send settlement notification: ${notificationError.message}`);
+           // Don't fail the settlement if notification fails
+       }
 
        res.status(200).json({
         message: "Settlement successfully!",
@@ -395,7 +444,7 @@ exports.makeFavourite = async(req, res) => {
         const user = await model.User.findOne({
             emailId: req.body.user
         })
-        console.log(user)
+        
         if(!user){
             var err = new Error("User not presnt in the database")
             err.status = 400
@@ -441,7 +490,7 @@ exports.removeFavourite = async(req, res) => {
         const user = await model.User.findOne({
             emailId: req.body.user
         })
-        console.log(user)
+        
         if(!user){
             var err = new Error("User not presnt in the database")
             err.status = 400
@@ -472,5 +521,4 @@ exports.removeFavourite = async(req, res) => {
             message: err.message
         })
     }
-
 }

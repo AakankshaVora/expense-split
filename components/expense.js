@@ -52,6 +52,19 @@ exports.addExpense = async (req, res) => {
             //New expense is created now we need to update the split values present in the group 
             var update_response = await gorupDAO.addSplit(expense.groupId, expense.expenseAmount, expense.expenseOwner, expense.expenseMembers)
 
+            // Send real-time notifications to group members
+            try {
+                if (global.websocketServer) {
+                    const NotificationService = require('../websocket/notificationService');
+                    const notificationService = new NotificationService(global.websocketServer);
+                    
+                    await notificationService.sendExpenseAddedNotification(group, newExpense, expense.expenseOwner);
+                }
+            } catch (notificationError) {
+                logger.error(`Failed to send expense added notification: ${notificationError.message}`);
+                // Don't fail the expense creation if notification fails
+            }
+
             res.status(200).json({
                 status: "Success",
                 message: "New expenses added",

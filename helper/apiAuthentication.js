@@ -28,10 +28,9 @@ exports.validateToken = (req, res, next) => {
             jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
                 if (err) {
                     logger.error(`URL : ${req.originalUrl} | API Authentication Fail | message: Invalid Token`)
-                    res.sendStatus(403).json({
+                    res.status(403).json({
                         message: "Invalid Token"
                     })
-                    res.end();
                 } else {
                     //Adding user data to the req
                     req.user = user

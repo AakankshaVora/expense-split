@@ -9,7 +9,10 @@ router.get('/', function (req, res, next) {
 })
 
 //Add Group router
-router.post('/v1/add', controller.createGroup)
+router.post('/v1/add', (req, res, next) => {
+    // Call the controller
+    controller.createGroup(req, res, next);
+})
 
 //View Group router 
 router.post('/v1/view', controller.viewGroup)

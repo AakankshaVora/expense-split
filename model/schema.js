@@ -9,10 +9,8 @@ mongoose.connect(process.env.MONGODB_URI,
 // }
 ).then(() => {
     logger.info(`DB Connection Established`)
-    console.log("DB Connected")
 }).catch(err => {
     logger.error(`DB Connection Fail | ${err.stack}`)
-    console.log(err)
 })
 
 const User = new mongoose.Schema({
@@ -138,7 +136,68 @@ const Settlement = new mongoose.Schema({
     }
 })
 
+const Notification = new mongoose.Schema({
+    userId: {
+        type: String,
+        required: true
+    },
+    type: {
+        type: String,
+        required: true,
+        enum: ['group_created', 'member_added', 'member_removed', 'expense_added', 'settlement_made', 'custom']
+    },
+    title: {
+        type: String,
+        required: true
+    },
+    description: {
+        type: String,
+        required: true
+    },
+    groupId: {
+        type: String
+    },
+    groupName: {
+        type: String
+    },
+    expenseId: {
+        type: String
+    },
+    expenseTitle: {
+        type: String
+    },
+    settlementId: {
+        type: String
+    },
+    amount: {
+        type: Number
+    },
+    addedBy: {
+        type: String
+    },
+    removedBy: {
+        type: String
+    },
+    settledBy: {
+        type: String
+    },
+    priority: {
+        type: String,
+        enum: ['low', 'medium', 'high'],
+        default: 'medium'
+    },
+    isUnRead: {
+        type: Boolean,
+        default: true
+    },
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+})
+
 module.exports.Expense = mongoose.model('expense', Expense)
 module.exports.User = mongoose.model('user', User)
 module.exports.Group = mongoose.model('group', Group)
 module.exports.Settlement = mongoose.model('settlement', Settlement)
+module.exports.Notification = mongoose.model('notification', Notification)
