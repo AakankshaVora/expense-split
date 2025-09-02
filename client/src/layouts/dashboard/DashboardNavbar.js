@@ -7,7 +7,7 @@ import Iconify from '../../components/Iconify';
 //
 import AccountPopover from './AccountPopover';
 
-import NotificationsPopover from './NotificationsPopover'
+import NotificationPopover from '../../websocket/NotificationPopover'
 
 import Searchbar from './Searchbar';
 
@@ -53,7 +53,7 @@ export default function DashboardNavbar({ onOpenSidebar }) {
         <Box sx={{ flexGrow: 1 }} />
 
         <Stack direction="row" alignItems="center" spacing={{ xs: 0.5, sm: 1.5 }}>
-          {/* <NotificationsPopover /> */}
+          <NotificationPopover />
           <AccountPopover />
         </Stack>
       </ToolbarStyle>
